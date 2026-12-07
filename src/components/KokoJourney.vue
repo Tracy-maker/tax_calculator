@@ -1,11 +1,13 @@
 <script setup>
 import { ref, computed } from 'vue'
+import { estimateIncomeTax, years } from '../../domain/tax.js'
 import { annualIncome, employmentTypes } from '../../domain/income.js'
 import KokoProgress from './KokoProgress.vue'
 import { useLocale } from '../composables/useLocale.js'
 const { locale, languages, t } = useLocale()
 const step = ref(1)
 const residency = ref('')
+const year = ref('2026-27')
 const employment = ref('')
 const amount = ref('')
 const frequency = ref('annual')
@@ -16,6 +18,11 @@ const gross = computed(() => {
   if (amount.value === '' || hours.value === '' || weeks.value === '') return null
   try { return annualIncome(Number(amount.value), frequency.value, Number(hours.value), Number(weeks.value)) } catch { return null }
 })
+const estimate = computed(() => {
+  if (gross.value === null || deduction.value === '') return null
+  try { return estimateIncomeTax({year:year.value,residency:residency.value,gross:gross.value,deductions:Number(deduction.value)}) } catch { return null }
+})
+const aud = amount => new Intl.NumberFormat(locale.value,{style:'currency',currency:'AUD'}).format(amount)
 const valid = computed(() => [!!residency.value, !!employment.value, gross.value !== null, true, deduction.value !== '' && Number.isFinite(Number(deduction.value)) && Number(deduction.value)>=0 && Number(deduction.value)<=gross.value, true][step.value-1])
 
 </script>
@@ -29,6 +36,7 @@ const valid = computed(() => [!!residency.value, !!employment.value, gross.value
         <ol><li v-for="i in 6" :key="i" :aria-current="step===i?'step':undefined">{{ t(i+3) }}</li></ol>
         <h2>{{ t(step+3) }}</h2>
         <div class="fields">
+          <label v-if="step===1">Financial year<select v-model="year"><option v-for="y in years" :key="y">{{ y }}</option></select></label>
           <label v-if="step===1">Tax residency (not visa status)<select v-model="residency"><option disabled value="">Select</option><option value="resident">Australian tax resident</option><option value="foreign">Foreign resident</option><option value="whm">Working holiday maker</option><option value="unknown">Not sure</option></select></label>
           <label v-if="step===2">Employment type<select v-model="employment"><option disabled value="">Select</option><option v-for="type in employmentTypes" :key="type">{{ type }}</option></select></label>
           <template v-if="step===3">
@@ -40,7 +48,7 @@ const valid = computed(() => [!!residency.value, !!employment.value, gross.value
           </template>
           <p v-if="step===4">Medicare, HELP and superannuation eligibility require further information. These amounts are not calculated in this preview.</p>
           <label v-if="step===5">Estimated eligible deductions (AUD)<input v-model="deduction" type="number" min="0" :max="gross"/></label>
-          <div v-if="step===6"><p>Estimated annual gross income: {{ new Intl.NumberFormat(locale,{style:'currency',currency:'AUD'}).format(gross) }}</p><p>Income tax and refund are not yet calculated in this preview.</p></div>
+          <div v-if="step===6"><p>Estimated annual gross income: {{ new Intl.NumberFormat(locale,{style:'currency',currency:'AUD'}).format(gross) }}</p><template v-if="estimate"><p>Taxable income: {{ aud(estimate.taxable) }}</p><p>Low income tax offset: {{ aud(estimate.lito) }}</p><p><strong>Estimated income tax: {{ aud(estimate.incomeTax) }}</strong></p><p>Full-year ordinary income only. Excludes Medicare levy, surcharge, HELP, other offsets, superannuation and refund calculations.</p></template><p v-else>Tax calculation unavailable for this residency or income scenario. Check the ATO guidance before relying on an estimate.</p></div>
         </div>
         <div class="actions"><button :disabled="step===1" @click="step--">{{ t(2) }}</button><button :disabled="step===6 || !valid" @click="step++">{{ t(3) }}</button></div>
       </article>
