@@ -102,3 +102,7 @@ The following index is generated from the tracked source tree on `main`. Configu
 - [`vite.config.js`](vite.config.js)
 
 </details>
+
+## Pay scenario assistant (proposed)
+
+The local assistant accepts a constrained English pay request, extracts amount, pay period and super basis, calls the existing tax rules and displays assumptions. Users explicitly apply the preview to the manual calculator. It uses no LLM, key or remote service; broader AI interpretation remains future work. See [payAssistant.js](src/data/payAssistant.js) and the existing unit test suite. Inclusive-super packages above A$180,000 are intentionally unsupported.
