@@ -18,3 +18,17 @@ test('annualizes pay and rejects invalid inputs',()=>{
  assert.equal(annualize(40,'Hourly',200),null);
  assert.equal(superRates['2026-2027'],.12);
 });
+
+import {parsePayRequest,estimateRequest} from '../src/data/payAssistant.js';
+test('pay assistant parses explicit pay scenarios and rejects ambiguous requests',()=>{
+ assert.deepEqual(parsePayRequest('100k per year including super'),{amount:100000,cycle:'Yearly',includesSuper:true,superBasis:'including'});
+ assert.equal(parsePayRequest('45 per hour excluding super').cycle,'Hourly');
+ assert.equal(parsePayRequest('100k or 80k per year'),null);
+ assert.equal(parsePayRequest('-100 per week excluding super'),null);
+});
+test('pay assistant delegates arithmetic to resident rules',()=>{
+ const opts={year:'2026-2027',hours:38,days:5,weeks:52,includeLevy:false};
+ const e=estimateRequest(parsePayRequest('112k per year including super'),opts);
+ assert.equal(e.gross,100000);assert.equal(e.tax,residentIncomeTax(100000,opts.year));assert.equal(e.monthly,e.net/12);
+ assert.equal(estimateRequest(parsePayRequest('200k per year including super'),opts),null);
+});
