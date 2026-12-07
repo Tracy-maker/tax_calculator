@@ -1,39 +1,44 @@
 # Australian Tax Calculator
 
-A simple web app for understanding Australian income tax and estimating take-home pay. Enter an income, choose a financial year and pay frequency, and see how the estimate is broken down.
+A web application for estimating Australian resident income tax and take-home pay across different financial years and pay frequencies.
 
 [Open the calculator](https://tax-calculator-lyart.vercel.app/)
 
-## How it works
+## Architecture
 
-The Vue interface collects the user's pay details. A separate calculation module converts the amount into annual income, applies the selected year's resident marginal tax brackets and estimates employer superannuation. Results are then displayed across annual, monthly, fortnightly and weekly pay periods.
+The Vue interface collects pay details and validates inputs. A separate calculation module converts pay to annual income, applies the selected year's tax and levy rules and calculates an employer superannuation estimate. Results are presented in multiple pay frequencies.
 
 ```mermaid
-flowchart LR
-    A[Pay details] --> B[Input validation]
-    B --> C[Annual income]
-    C --> D[Tax and levy rules]
-    C --> E[Super estimate]
-    D --> F[Take-home pay]
-    E --> G[Results]
-    F --> G
+flowchart TD
+    I[Income and financial year] --> V[Input validation]
+    V --> A[Annualised income]
+    A --> T[Tax and levy calculation]
+    A --> S[Superannuation estimate]
+    T --> N[Estimated take-home pay]
+    N --> R[Results by pay frequency]
+    S --> R
 ```
+
+## Main features
+
+- Financial-year selection and marginal tax calculations.
+- Annual, monthly, fortnightly and weekly pay breakdowns.
+- Estimated employer superannuation.
+- Separately maintained calculation rules and validation tests.
 
 ## Project structure
 
-| Folder | What it does |
+| Directory | Responsibility |
 | --- | --- |
-| `src/pages/` | Home, calculator, results and help |
-| `src/components/` | Forms and result presentation |
-| `src/data/` | Tax rates, pay conversion and calculation rules |
+| `src/pages/` | Calculator, results and help pages |
+| `src/components/` | Input forms and result presentation |
+| `src/data/` | Tax rates and calculation logic |
 | `src/router.js` | Page navigation |
 | `tests/` | Calculation and input validation tests |
 
-The calculation logic is kept separate from the interface so that tax rules can be maintained and tested independently.
+**Technology:** Vue 3, JavaScript, Vite, Tailwind CSS and Chart.js.
 
-**Built with:** Vue 3, Vite and Tailwind CSS.
-
-## Run locally
+## Getting started
 
 ```bash
 npm ci
@@ -42,4 +47,4 @@ node --test tests/taxRates.test.js
 npm run build
 ```
 
-This is an educational estimate, not tax advice. The current calculator does not cover every tax situation, and the live version may use older rules. Check the [ATO](https://www.ato.gov.au/) for official rates and eligibility.
+The calculator provides educational estimates, not tax advice. It does not cover every individual tax situation. Refer to the [Australian Taxation Office](https://www.ato.gov.au/) for official rules.
