@@ -5,7 +5,7 @@
 - API routes: server-side request validation, feedback delivery and quiz submissions.
 - Server services: database and mail adapters; credentials remain server-side.
 - Database: anonymous quiz scores and opt-in feedback only; never salary, TFN or visa data.
-- Locales: English, Simplified Chinese, Hindi, Vietnamese, Arabic (RTL).
+- Locales: English (default), Simplified Chinese, Hindi, Vietnamese, Arabic (RTL), Spanish. Persist explicit language selection locally; translate navigation, forms, validation, results, guides, quiz, feedback and assistant responses. Use locale-aware formatting while keeping AUD and Australian tax rules consistent. Test RTL, missing translation keys and English fallback.
 ## Release gates
 Verify ATO rules by financial year, residency and employment scenario. Do not infer tax residency from visa. Unsupported cases must be clearly marked. Test calculations, input validation, keyboard navigation, reduced motion, translations, API failure and privacy. No fabricated leaderboard or A/B metrics. Keep production unchanged until review and CI pass.
 ## Journey
