@@ -10,7 +10,8 @@ The Vue interface collects the user's pay details. A separate calculation module
 
 ```mermaid
 flowchart LR
-    A[Pay details] --> B[Input validation]
+    Q[Simple pay question] --> A[Pay details]
+    A --> B[Input validation]
     B --> C[Annual income]
     C --> D[Tax and levy rules]
     C --> E[Super estimate]
@@ -18,6 +19,8 @@ flowchart LR
     E --> G[Results]
     F --> G
 ```
+
+The pay assistant also accepts simple requests such as `100k per year including super`. It interprets a limited set of English phrases locally and passes the values to the same calculation rules. It does not use a language model or send income details to an external service.
 
 ## Project structure
 

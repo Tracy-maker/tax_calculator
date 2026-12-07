@@ -5,6 +5,22 @@
       <h1 class="mt-2 text-3xl sm:text-4xl font-bold text-slate-900">Understand your take-home pay.</h1>
       <p class="mt-2 text-slate-600">Compare pay periods and estimate Australian resident income tax. No personal details required.</p>
     </header>
+    <section class="rounded-xl border border-blue-100 bg-white p-5 mb-5 space-y-3" aria-labelledby="pay-assistant">
+      <h2 id="pay-assistant" class="font-bold text-blue-900">Pay scenario assistant</h2>
+      <p class="text-sm text-slate-600">Try “100k per year including super” or “45 per hour excluding super”. Runs locally using the same tax rules, not a language model. Review your assumptions before using the estimate.</p>
+      <label for="pay-query" class="block text-sm font-semibold">Describe one pay scenario (AUD)</label>
+      <input id="pay-query" v-model="question" class="field" maxlength="200" placeholder="100k per year including super" />
+      <button type="button" class="rounded-lg bg-blue-800 text-white px-4 py-2" @click="previewScenario">Preview estimate</button>
+      <p v-if="assistantError" role="status" class="text-sm text-slate-700">{{assistantError}}</p>
+      <div v-if="scenario && scenarioResult" class="rounded-lg bg-blue-50 p-4 space-y-2" aria-live="polite">
+        <p class="font-semibold">Annual gross salary: {{money(scenarioResult.gross)}}</p>
+        <p>Estimated monthly take-home: {{money(scenarioResult.monthly)}}</p>
+        <p class="text-sm">Financial year {{year}} · {{scenario.cycle}} · {{scenario.includesSuper?'Package includes super; assumes ordinary eligible earnings':'Pay excludes super'}} · {{includeLevy?'Standard 2% levy included':'Medicare levy excluded'}}</p>
+        <p v-if="scenario.cycle==='Hourly'||scenario.cycle==='Daily'" class="text-sm">Using {{hours}} hours/week, {{days}} days/week and {{weeks}} paid weeks. Change these in the calculator below if needed.</p>
+        <p class="text-xs">Resident estimate before offsets; excludes HELP, deductions, surcharge and special super rules.</p>
+        <button type="button" class="underline font-semibold text-blue-800" @click="applyScenario">Apply gross annual salary to calculator</button>
+      </div>
+    </section>
     <div class="grid gap-5 lg:grid-cols-2 items-start">
       <form @submit.prevent class="rounded-xl border border-blue-100 bg-white p-5 sm:p-7 space-y-5 shadow-sm" novalidate>
         <h2 class="font-bold text-xl text-blue-900">Your income</h2>
@@ -35,10 +51,22 @@
   </div>
 </template>
 <script setup>
-import {ref,computed} from 'vue'
+import {ref,computed,watch} from 'vue'
+import {parsePayRequest,estimateRequest} from '../data/payAssistant.js'
 import {taxRates,superRates,residentIncomeTax,annualize} from '../data/taxRates.js'
 const years=Object.keys(taxRates),cycles=['Yearly','Monthly','Fortnightly','Weekly','Daily','Hourly']
 const year=ref(years[0]),cycle=ref('Yearly'),income=ref(''),hours=ref(38),days=ref(5),weeks=ref(52),includeLevy=ref(false)
+const question=ref(''),scenario=ref(null),assistantError=ref('')
+const scenarioResult=computed(()=>estimateRequest(scenario.value,{year:year.value,hours:hours.value,days:days.value,weeks:weeks.value,includeLevy:includeLevy.value}))
+watch(question,()=>{scenario.value=null;assistantError.value=''})
+function previewScenario(){
+ const parsed=parsePayRequest(question.value)
+ scenario.value=null;assistantError.value=''
+ if(!parsed||parsed.superBasis==='unspecified'){assistantError.value='Enter one amount, a pay frequency and whether it includes or excludes super.';return}
+ if(!estimateRequest(parsed,{year:year.value,hours:hours.value,days:days.value,weeks:weeks.value,includeLevy:includeLevy.value})){assistantError.value='This scenario is outside the supported range. Use the manual calculator or seek professional advice.';return}
+ scenario.value=parsed
+}
+function applyScenario(){if(!scenarioResult.value)return;cycle.value='Yearly';income.value=String(scenarioResult.value.gross)}
 const error=computed(()=>{
  if(income.value==='')return ''
  if(!/^\d{1,9}(\.\d{1,2})?$/.test(String(income.value).trim()))return 'Enter a non-negative amount with up to two decimal places.'
