@@ -1,5 +1,5 @@
 <template>
-  <div class="container mx-auto p-8 spa=-p【‘- bg-gray-50">
+  <div class="container mx-auto p-8 space-y-10 bg-gray-50">
     <!-- Header Section -->
     <section class="text-center">
       <h1 class="text-4xl font-extrabold text-blue-700 mb-4">Australian Income Tax Calculator</h1>
@@ -12,7 +12,7 @@
     <!-- Features Section -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-8">
       <div class="bg-white p-6 rounded-lg shadow-md transition-transform hover:scale-105">
-        <h2 class="text-xl font-semibold text-blue-600 mb-2">Accurate Tax Estimation</h2>
+        <h2 class="text-xl font-semibold text-blue-600 mb-2">Resident Tax Estimates</h2>
         <p class="text-gray-700">
           Enter your income details, select deductions, and receive a precise tax estimation based
           on the latest Australian tax brackets.
@@ -20,7 +20,7 @@
       </div>
 
       <div class="bg-white p-6 rounded-lg shadow-md transition-transform hover:scale-105">
-        <h2 class="text-xl font-semibold text-blue-600 mb-2">Income Ranking Comparison</h2>
+        <h2 class="text-xl font-semibold text-blue-600 mb-2">Pay Frequency Breakdown</h2>
         <p class="text-gray-700">
           See where your income ranks among others, offering context and insights into your
           financial standing.
@@ -28,7 +28,7 @@
       </div>
 
       <div class="bg-white p-6 rounded-lg shadow-md transition-transform hover:scale-105">
-        <h2 class="text-xl font-semibold text-blue-600 mb-2">Convenient Sharing Options</h2>
+        <h2 class="text-xl font-semibold text-blue-600 mb-2">Superannuation Estimates</h2>
         <p class="text-gray-700">
           Share results on platforms like Twitter, Facebook, or Red, or save a snapshot for future
           reference.
