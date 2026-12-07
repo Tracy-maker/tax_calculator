@@ -1,29 +1,27 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { estimateIncomeTax, years } from '../../domain/tax.js'
-import { annualIncome, employmentTypes } from '../../domain/income.js'
+import { sumIncome, employmentTypes } from '../../domain/income.js'
 import KokoProgress from './KokoProgress.vue'
 import { useLocale } from '../composables/useLocale.js'
 const { locale, languages, t } = useLocale()
 const step = ref(1)
 const residency = ref('')
 const year = ref('2026-27')
-const employment = ref('')
-const amount = ref('')
-const frequency = ref('annual')
-const hours = ref(38)
-const weeks = ref(52)
+let nextId = 1
+const newJob = () => ({id:nextId++,type:'',amount:'',frequency:'annual',hours:38,weeks:52})
+const jobs = ref([newJob()])
 const deduction = ref(0)
 const gross = computed(() => {
-  if (amount.value === '' || hours.value === '' || weeks.value === '') return null
-  try { return annualIncome(Number(amount.value), frequency.value, Number(hours.value), Number(weeks.value)) } catch { return null }
+  if (jobs.value.some(j => !employmentTypes.includes(j.type) || j.amount === '' || (j.frequency === 'hourly' && j.hours === '') || (['hourly','weekly'].includes(j.frequency) && j.weeks === ''))) return null
+  try { return sumIncome(jobs.value.map(j=>({amount:Number(j.amount),frequency:j.frequency,hours:j.frequency==='hourly'?Number(j.hours):38,weeks:['hourly','weekly'].includes(j.frequency)?Number(j.weeks):52}))) } catch { return null }
 })
 const estimate = computed(() => {
   if (gross.value === null || deduction.value === '') return null
   try { return estimateIncomeTax({year:year.value,residency:residency.value,gross:gross.value,deductions:Number(deduction.value)}) } catch { return null }
 })
 const aud = amount => new Intl.NumberFormat(locale.value,{style:'currency',currency:'AUD'}).format(amount)
-const valid = computed(() => [!!residency.value, !!employment.value, gross.value !== null, true, deduction.value !== '' && Number.isFinite(Number(deduction.value)) && Number(deduction.value)>=0 && Number(deduction.value)<=gross.value, true][step.value-1])
+const valid = computed(() => [!!residency.value, jobs.value.every(j=>employmentTypes.includes(j.type)), gross.value !== null, true, deduction.value !== '' && Number.isFinite(Number(deduction.value)) && Number(deduction.value)>=0 && Number(deduction.value)<=gross.value, true][step.value-1])
 
 </script>
 <template>
@@ -38,17 +36,27 @@ const valid = computed(() => [!!residency.value, !!employment.value, gross.value
         <div class="fields">
           <label v-if="step===1">Financial year<select v-model="year"><option v-for="y in years" :key="y">{{ y }}</option></select></label>
           <label v-if="step===1">Tax residency (not visa status)<select v-model="residency"><option disabled value="">Select</option><option value="resident">Australian tax resident</option><option value="foreign">Foreign resident</option><option value="whm">Working holiday maker</option><option value="unknown">Not sure</option></select></label>
-          <label v-if="step===2">Employment type<select v-model="employment"><option disabled value="">Select</option><option v-for="type in employmentTypes" :key="type">{{ type }}</option></select></label>
+          <template v-if="step===2">
+            <div v-for="(job,index) in jobs" :key="job.id">
+              <label>Employment {{ index+1 }}<select v-model="job.type"><option disabled value="">Select</option><option v-for="type in employmentTypes" :key="type">{{ type }}</option></select></label>
+              <button v-if="jobs.length>1" @click="jobs.splice(index,1)">Remove job</button>
+            </div>
+            <button :disabled="jobs.length>=20" @click="jobs.push(newJob())">Add another job</button>
+          </template>
           <template v-if="step===3">
-            <label>Gross income (AUD)<input v-model="amount" type="number" min="0"/></label>
-            <label>Frequency<select v-model="frequency"><option v-for="f in ['annual','monthly','fortnightly','weekly','hourly']" :key="f">{{ f }}</option></select></label>
-            <label v-if="frequency==='hourly'">Weekly hours<input v-model="hours" type="number" min="0" max="168"/></label>
-            <label v-if="['hourly','weekly'].includes(frequency)">Paid weeks<input v-model="weeks" type="number" min="0" max="53"/></label>
-            <p v-if="gross===null" role="status">Enter a valid non-negative income and working time.</p>
+            <fieldset v-for="(job,index) in jobs" :key="job.id">
+              <legend>Job {{ index+1 }} — {{ job.type }}</legend>
+              <label>Gross income (AUD)<input v-model="job.amount" type="number" min="0"/></label>
+              <label>Frequency<select v-model="job.frequency"><option v-for="f in ['annual','monthly','fortnightly','weekly','hourly']" :key="f">{{ f }}</option></select></label>
+              <label v-if="job.frequency==='hourly'">Weekly hours<input v-model="job.hours" type="number" min="0" max="168"/></label>
+              <label v-if="['hourly','weekly'].includes(job.frequency)">Paid weeks<input v-model="job.weeks" type="number" min="0" max="53"/></label>
+            </fieldset>
+            <p v-if="gross===null" role="status">Enter valid non-negative income and working time for every job.</p>
+            <p v-else>Total annual income: {{ aud(gross) }}</p>
           </template>
           <p v-if="step===4">Medicare, HELP and superannuation eligibility require further information. These amounts are not calculated in this preview.</p>
           <label v-if="step===5">Estimated eligible deductions (AUD)<input v-model="deduction" type="number" min="0" :max="gross"/></label>
-          <div v-if="step===6"><p>Estimated annual gross income: {{ new Intl.NumberFormat(locale,{style:'currency',currency:'AUD'}).format(gross) }}</p><template v-if="estimate"><p>Taxable income: {{ aud(estimate.taxable) }}</p><p>Low income tax offset: {{ aud(estimate.lito) }}</p><p><strong>Estimated income tax: {{ aud(estimate.incomeTax) }}</strong></p><p>Full-year ordinary income only. Excludes Medicare levy, surcharge, HELP, other offsets, superannuation and refund calculations.</p></template><p v-else>Tax calculation unavailable for this residency or income scenario. Check the ATO guidance before relying on an estimate.</p></div>
+          <div v-if="step===6"><p>Estimated annual gross income: {{ new Intl.NumberFormat(locale,{style:'currency',currency:'AUD'}).format(gross) }}</p><template v-if="estimate"><p>Taxable income: {{ aud(estimate.taxable) }}</p><p>Low income tax offset: {{ aud(estimate.lito) }}</p><p><strong>Estimated income tax: {{ aud(estimate.incomeTax) }}</strong></p><p>Full-year ordinary income only. For self-employment enter net business income before personal deductions, not turnover; do not deduct business costs twice. Excludes Medicare levy, surcharge, HELP, other offsets, superannuation and refund calculations.</p></template><p v-else>Tax calculation unavailable for this residency or income scenario. Check the ATO guidance before relying on an estimate.</p></div>
         </div>
         <div class="actions"><button :disabled="step===1" @click="step--">{{ t(2) }}</button><button :disabled="step===6 || !valid" @click="step++">{{ t(3) }}</button></div>
       </article>
