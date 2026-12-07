@@ -48,6 +48,12 @@ export default {
       const templateID = import.meta.env.VITE_TEMPLATE_ID
       const userID = import.meta.env.VITE_USER_ID
 
+      if (!serviceID || !templateID || !userID) {
+        console.warn('Support contact form is not configured for this deployment.')
+        this.showErrorModal = true
+        return
+      }
+
       emailjs
         .send(serviceID, templateID, formData, userID)
         .then(() => {
