@@ -1,22 +1,5 @@
-<template>
-  <div>
-    <AppHeader />
-    <main class="pt-28 pb-16">
-      <router-view />
-    </main>
-    <AppFooter />
-  </div>
-</template>
-
-<script>
+<script setup>
 import AppHeader from './components/AppHeader.vue'
 import AppFooter from './components/AppFooter.vue'
-
-export default {
-  name: 'App',
-  components: {
-    AppHeader,
-    AppFooter
-  }
-}
 </script>
+<template><div><AppHeader/><main class="pb-16"><router-view/></main><AppFooter/></div></template>
