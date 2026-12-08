@@ -6,6 +6,7 @@ import KokoProgress from './KokoProgress.vue'
 import { useLocale } from '../composables/useLocale.js'
 const { locale, languages, t } = useLocale()
 const step = ref(1)
+function requestHelp(){window.dispatchEvent(new CustomEvent('koko-help',{detail:['Explain tax residency and financial year','Explain employment and multiple jobs','Explain gross income and PAYG','Explain superannuation and Medicare','Explain eligible deductions','Explain income tax estimate'][step.value-1]}))}
 const residency = ref('')
 const year = ref('2026-27')
 let nextId = 1
@@ -40,7 +41,7 @@ const valid = computed(() => [!!residency.value, jobs.value.every(j=>employmentT
       <KokoProgress :step="step"/>
       <article>
         <ol><li v-for="i in 6" :key="i" :aria-current="step===i?'step':undefined">{{ t(i+3) }}</li></ol>
-        <h2>{{ t(step+3) }}</h2>
+        <h2>{{ t(step+3) }}</h2><button type="button" @click="requestHelp">Need help? Ask Koko</button>
         <div class="fields">
           <aside class="tip" v-if="step===1">The financial year runs from 1 July to 30 June. Tax residency determines which rates apply and is not the same as visa status. If unsure, consult the ATO before relying on an estimate.</aside>
           <aside class="tip" v-if="step===2">Add each job separately, including casual and part-time work. For self-employment use net business income before personal deductions, not turnover.</aside>
