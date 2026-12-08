@@ -1,17 +1,6 @@
 <template>
-  <footer class="fixed bottom-0 left-0 w-full bg-gray-800 text-white text-center p-4 z-50">
-    <p>&copy; 2024 Tax Calculator. All rights reserved.</p>
-  </footer>
+<footer class="koko-footer"><div class="inner"><div class="brand"><strong>koko.</strong><span>Tax &amp; financial education</span></div><nav aria-label="Footer"><router-link to="/about">About · Privacy · Disclaimer</router-link><a href="https://www.ato.gov.au/">ATO</a><a href="https://moneysmart.gov.au/">MoneySmart</a></nav><p>Independent educational platform. General information only.</p></div></footer>
 </template>
-
-<script>
-export default {
-  name: 'AppFooter'
-}
-</script>
-
 <style scoped>
-footer {
-  color: #e2e8f0;
-}
+.koko-footer{background:#f3f7ef;border-top:1px solid #dce7d8;color:#405c49;padding:24px 20px;font-size:.82rem}.inner{max-width:1120px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.brand strong{font-size:1.3rem;color:#244b36;letter-spacing:-.04em}.inner nav{display:flex;flex-wrap:wrap;gap:18px}.inner a{color:inherit;text-decoration:none}.inner a:hover{text-decoration:underline}.inner a:focus-visible{outline:2px solid #52785b;outline-offset:4px}.inner p{flex-basis:100%;margin:0;color:#53695b}@media(max-width:600px){.inner{align-items:flex-start;flex-direction:column;gap:12px}}
 </style>
