@@ -2,7 +2,7 @@ import {createRouter,createWebHistory} from 'vue-router'
 import HomePage from './pages/HomePage.vue'
 import KokoJourney from './components/KokoJourney.vue'
 import KokoGuide from './components/KokoGuide.vue'
-import KokoQuiz from './components/KokoQuiz.vue'
+import FinancialPlanning from './pages/FinancialPlanning.vue'
 import TaxCalculator from './pages/TaxCalculator.vue'
 import ContactPage from './pages/ContactPage.vue'
 import ResultPage from './pages/ResultPage.vue'
@@ -12,8 +12,9 @@ export default createRouter({history:createWebHistory(),routes:[
 {path:'/calculator',component:KokoJourney,name:'TaxCalculator'},
 {path:'/legacy-calculator',component:TaxCalculator},
 {path:'/guide',component:KokoGuide},
-{path:'/quiz',component:KokoQuiz},
-{path:'/leaderboard',component:ExtraPage,props:{kind:'leaderboard'}},
+{path:'/planning',component:FinancialPlanning},
+{path:'/quiz',redirect:'/guide'},
+{path:'/leaderboard',redirect:'/planning'},
 {path:'/ask',component:ExtraPage,props:{kind:'ask'}},
 {path:'/about',component:ExtraPage,props:{kind:'about'}},
 {path:'/help',component:ContactPage,name:'ContactPage'},
