@@ -1,5 +1,5 @@
 <script setup>
-import {computed} from 'vue'
+import {computed,ref} from 'vue'
 import {useLocale} from '../composables/useLocale.js'
 const {locale}=useLocale()
 const en=[
@@ -15,10 +15,24 @@ const zh=[['入门','符合条件时申请税号，并了解如何将 myGov 关�
 const vi=[['Bắt đầu','Đăng ký TFN nếu đủ điều kiện và tìm hiểu cách liên kết myGov với ATO.'],['Cư trú thuế','Tình trạng nhập cư khác với tình trạng cư trú thuế. Xem các tiêu chí của ATO.'],['Bắt đầu làm việc','Giữ phiếu lương và tìm hiểu thuế khấu trừ PAYG cùng các khoản đóng góp hưu trí.'],['Khai thuế','Kiểm tra báo cáo thu nhập và các khoản thu nhập khác trước khi khai thuế.'],['Khấu trừ','Giữ chứng từ chi phí công việc đủ điều kiện và loại trừ chi phí đã được hoàn trả.'],['Làm việc theo hợp đồng','Kiểm tra yêu cầu về ABN, đăng ký GST và các khoản tạm nộp PAYG.'],['Rời Úc','Kiểm tra nghĩa vụ thuế cuối cùng và điều kiện nhận khoản hưu trí khi rời Úc.']]
 const topics=computed(()=>({en,zh,vi}[locale.value]))
 const labels=computed(()=>({en:['New to Australian tax?','General information, not personal tax advice.','Australian Taxation Office — official guidance'],zh:['初识澳大利亚税务','仅供一般知识学习，不构成个人税务建议。','澳大利亚税务局 — 官方指南'],vi:['Bạn mới tìm hiểu thuế Úc?','Thông tin chung, không phải tư vấn thuế cá nhân.','Cơ quan Thuế Úc — hướng dẫn chính thức']}[locale.value]))
+const answers=ref({})
+const submitted=ref(false)
+const questions=computed(()=>({
+en:[['Is visa status alone enough to determine tax residency?','Yes','No','Tax residency has separate ATO tests.'],['Can you claim an expense already reimbursed by your employer?','No','Yes','Reimbursed expenses are not deductible.'],['Should you review other income as well as your salary before lodging?','Yes','No','Check all relevant assessable income.'],['Is PAYG withholding always your final tax liability?','No','Yes','Your final assessment may differ from withholding.'],['Should contractors check ABN and GST obligations?','Yes','No','Requirements depend on the business circumstances.']],
+zh:[['签证身份能单独决定税务居民身份吗？','能','不能','税务居民身份有独立的税务局判定规则。'],['雇主已报销的费用可以抵扣吗？','不能','能','已报销费用不能抵扣。'],['报税前是否应核对工资之外的其他收入？','是','否','应核对所有相关应税收入。'],['PAYG预扣税一定等于最终税额吗？','否','是','最终评税结果可能与预扣税不同。'],['承包工作者是否应核实ABN和GST义务？','是','否','具体要求取决于经营情况。']],
+vi:[['Chỉ tình trạng visa có quyết định cư trú thuế không?','Có','Không','ATO có tiêu chí cư trú thuế riêng.'],['Có thể khấu trừ chi phí đã được hoàn trả không?','Không','Có','Chi phí đã hoàn trả không được khấu trừ.'],['Có cần kiểm tra thu nhập khác ngoài lương trước khi khai thuế không?','Có','Không','Kiểm tra mọi khoản thu nhập chịu thuế liên quan.'],['PAYG luôn bằng nghĩa vụ thuế cuối cùng không?','Không','Có','Kết quả quyết toán có thể khác khoản khấu trừ.'],['Nhà thầu có cần kiểm tra nghĩa vụ ABN và GST không?','Có','Không','Yêu cầu phụ thuộc hoàn cảnh kinh doanh.']]
+}[locale.value]))
+const correct=[1,0,0,0,0]
+const score=computed(()=>correct.filter((v,i)=>answers.value[i]===v).length)
+const copy=computed(()=>({en:['Quick knowledge check','Five questions to test what you learned.','Check answers','Try again','Your score'],zh:['税务知识小测试','五道题检验学习成果。','查看结果','重新测试','你的得分'],vi:['Kiểm tra kiến thức','Năm câu hỏi kiểm tra kiến thức.','Xem kết quả','Thử lại','Điểm của bạn']}[locale.value]))
+function reset(){answers.value={};submitted.value=false}
 </script>
 <template>
-<section class="guide"><h2>{{labels[0]}}</h2><p>{{labels[1]}}</p><details v-for="topic in topics" :key="topic[0]"><summary>{{topic[0]}}</summary><p>{{topic[1]}}</p></details><a href="https://www.ato.gov.au/" target="_blank" rel="noopener noreferrer">{{labels[2]}}</a></section>
+<section class="guide">
+<div class="reading"><h2>{{labels[0]}}</h2><p class="muted">{{labels[1]}}</p><article v-for="(topic,i) in topics" :key="i"><h3>{{topic[0]}}</h3><p>{{topic[1]}}</p></article><a href="https://www.ato.gov.au/" target="_blank" rel="noopener noreferrer">{{labels[2]}}</a></div>
+<aside><h2>{{copy[0]}}</h2><p class="muted">{{copy[1]}}</p><form @submit.prevent="submitted=true"><fieldset v-for="(q,i) in questions" :key="i" :disabled="submitted"><legend>{{i+1}}. {{q[0]}}</legend><label v-for="j in 2" :key="j"><input type="radio" :name="'tax-question-'+i" :value="j-1" v-model="answers[i]" required>{{q[j]}}</label><p v-if="submitted" class="feedback">{{answers[i]===correct[i]?'✓':'✗'}} {{q[3]}}</p></fieldset><button v-if="!submitted" :disabled="Object.keys(answers).length!==questions.length">{{copy[2]}}</button><div v-else aria-live="polite"><strong>{{copy[4]}}: {{score}} / {{questions.length}}</strong><button type="button" @click="reset">{{copy[3]}}</button></div></form></aside>
+</section>
 </template>
 <style scoped>
-.guide{background:#f5f3eb;color:#28483f;border-radius:20px;padding:2rem;margin:2rem auto}.guide h2{font-size:1.5rem;font-weight:600}.guide details{border-bottom:1px solid #b7c4b5;padding:1rem 0}.guide summary{cursor:pointer;font-weight:600}.guide p{margin:.5rem 0}.guide a{text-decoration:underline}
+.guide{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:24px;max-width:1180px;margin:24px auto;padding:0 16px;color:#172d46;align-items:start}.reading,aside{background:#fff;border:1px solid #e4e0d8;border-radius:12px;padding:20px}.guide h2{font-size:1.3rem;font-weight:650;margin:0 0 8px}.guide h3{font-size:1rem;font-weight:650;margin:0 0 4px}.guide article{padding:12px 0;border-bottom:1px solid #eee9e0}.guide p{font-size:.9rem;line-height:1.55;margin:0}.guide a{display:inline-block;margin-top:16px;text-decoration:underline;font-size:.85rem}.muted{color:#647184}aside{background:#faf8f3}fieldset{border:0;border-bottom:1px solid #e4e0d8;padding:12px 0;margin:0;min-width:0}legend{font-size:.88rem;font-weight:600;padding-top:12px}label{display:inline-flex;align-items:center;gap:5px;margin:5px 14px 5px 0;font-size:.85rem}input{accent-color:#172d46}button{display:block;width:100%;margin-top:14px;padding:10px;background:#172d46;color:white;border-radius:7px;border:0}button:disabled{opacity:.5}strong{display:block;margin-top:14px}.feedback{color:#465568}@media(max-width:760px){.guide{grid-template-columns:1fr;gap:14px}.reading,aside{padding:16px}}
 </style>
