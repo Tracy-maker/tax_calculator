@@ -36,7 +36,7 @@ const valid = computed(() => [!!residency.value, jobs.value.every(j=>employmentT
 </script>
 <template>
   <section class="hub" :dir="locale === 'ar' ? 'rtl' : 'ltr'">
-    <h1>{{ t(0) }}</h1>
+    <h1>{{ ({en:'Your Australian tax journey',zh:'澳大利亚税务计算',vi:'Hành trình thuế tại Úc'})[locale] }}</h1>
     <div class="layout">
       <KokoProgress :step="step"/>
       <article>
@@ -77,5 +77,5 @@ const valid = computed(() => [!!residency.value, jobs.value.every(j=>employmentT
   </section>
 </template>
 <style scoped>
-.hub{background:#f5f3eb;color:#28483f;padding:clamp(1rem,4vw,3rem);border-radius:24px;max-width:1100px;margin:auto}.hub header,.actions,.hub nav{display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap}.hub h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.1;margin:2rem 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:1.5rem}.layout article{background:white;border-radius:20px;padding:1.5rem}.layout ol{display:flex;flex-wrap:wrap;gap:1rem;font-size:.85rem;list-style:none;padding:0}.layout li[aria-current]{font-weight:bold;text-decoration:underline}.hub button,.hub select{border:1px solid #557e66;border-radius:8px;padding:.6rem 1rem}.hub button{background:#28483f;color:white}.hub button:disabled{opacity:.45}.hub nav{margin-top:1.5rem}.hub a{text-decoration:underline}@media(max-width:650px){.layout{grid-template-columns:1fr}}
+.hub{background:#f5f3eb;color:#28483f;padding:clamp(1rem,4vw,3rem);border-radius:24px;max-width:1100px;margin:auto}.hub header,.actions,.hub nav{display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap}.hub h1{font-size:clamp(1.15rem,3vw,1.9rem);line-height:1.25;margin:1rem 0 1.5rem;white-space:nowrap;letter-spacing:-.025em}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,2fr);gap:1.5rem}.layout article{background:white;border-radius:20px;padding:1.5rem}.layout ol{display:flex;flex-wrap:wrap;gap:1rem;font-size:.85rem;list-style:none;padding:0}.layout li[aria-current]{font-weight:bold;text-decoration:underline}.hub button,.hub select{border:1px solid #557e66;border-radius:8px;padding:.6rem 1rem}.hub button{background:#28483f;color:white}.hub button:disabled{opacity:.45}.hub nav{margin-top:1.5rem}.hub a{text-decoration:underline}@media(max-width:650px){.layout{grid-template-columns:1fr}}
 .fields{display:grid;gap:1rem;margin:1rem 0}.fields label{display:grid;gap:.5rem}.fields input{border:1px solid #8ca695;border-radius:8px;padding:.6rem;max-width:100%}.tip{background:#edf4e7;border-inline-start:3px solid #719b72;padding:1rem;border-radius:8px;line-height:1.6}.fields small{color:#53695b;line-height:1.5}.fields fieldset{border:1px solid #dce7d8;border-radius:10px;padding:1rem;display:grid;gap:.75rem}</style>
