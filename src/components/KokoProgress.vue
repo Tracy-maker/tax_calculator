@@ -3,14 +3,14 @@ defineProps({ step: { type: Number, required: true }, total: { type: Number, def
 </script>
 <template>
   <div class="journey" role="progressbar" :aria-valuenow="step" :aria-valuemax="total" :aria-valuemin="1" aria-label="Tax journey">
-    <svg viewBox="0 0 240 300" aria-hidden="true">
-      <ellipse cx="120" cy="282" rx="100" ry="12" fill="#dce5d6"/>
-      <path d="M110 280 Q130 150 115 20 L137 20 Q150 150 140 280Z" fill="#92765d"/>
-      <g v-for="i in total" :key="i" :transform="'translate(125 '+(260-(i-1)*44)+')'">
+    <svg viewBox="0 0 240 520" aria-hidden="true">
+      <ellipse cx="120" cy="502" rx="100" ry="12" fill="#dce5d6"/>
+      <path d="M104 500 Q130 260 115 25 L141 25 Q158 260 146 500Z" fill="#92765d"/>
+      <g v-for="i in total" :key="i" :transform="'translate(125 '+(470-(i-1)*82)+')'">
         <path :d="i%2?'M0 0 L-55 -15':'M0 0 L55 -15'" stroke="#92765d" stroke-width="8" stroke-linecap="round"/>
         <ellipse :cx="i%2?-55:55" cy="-15" rx="26" ry="12" fill="#77977e"/>
       </g>
-      <g class="koala" :style="{transform: 'translate(126px,'+(260-(step-1)*44)+'px)'}">
+      <g class="koala" :style="{transform: 'translate(126px,'+(470-(step-1)*82)+'px)'}">
         <ellipse cy="10" rx="19" ry="23" fill="#969e99"/>
         <circle cx="-19" cy="-20" r="13" fill="#aab2ad"/><circle cx="19" cy="-20" r="13" fill="#aab2ad"/>
         <circle cx="-19" cy="-20" r="8" fill="#dce0d9"/><circle cx="19" cy="-20" r="8" fill="#dce0d9"/>
@@ -25,5 +25,5 @@ defineProps({ step: { type: Number, required: true }, total: { type: Number, def
   </div>
 </template>
 <style scoped>
-.journey{background:#edf1e7;border-radius:24px;text-align:center;padding:1rem;color:#28483f}.journey svg{width:100%;max-height:300px}.koala{transition:transform .8s ease-in-out}@media(prefers-reduced-motion:reduce){.koala{transition:none}}
+.journey{background:#edf1e7;border-radius:24px;align-self:start;text-align:center;padding:1rem;color:#28483f}.journey svg{width:100%;max-height:520px}.koala{transition:transform .8s ease-in-out}@media(prefers-reduced-motion:reduce){.koala{transition:none}}
 </style>
