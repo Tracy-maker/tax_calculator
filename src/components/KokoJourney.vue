@@ -40,8 +40,8 @@ const valid = computed(() => [!!residency.value, jobs.value.every(j=>employmentT
     <div class="layout">
       <KokoProgress :step="step"/>
       <article>
-        <ol><li v-for="i in 6" :key="i" :aria-current="step===i?'step':undefined">{{ t(i+3) }}</li></ol>
-        <h2>{{ t(step+3) }}</h2><button type="button" @click="requestHelp">Need help? Ask Koko</button>
+        <ol><li v-for="i in 6" :key="i" :aria-current="step===i?'step':undefined">{{ ({en:["Welcome","Employment","Income","Tax benefits","Deductions","Result"],zh:["欢迎","就业","收入","税务福利","抵扣","结果"],vi:["Bắt đầu","Việc làm","Thu nhập","Ưu đãi thuế","Khấu trừ","Kết quả"]})[locale][i-1] }}</li></ol>
+        <div class="step-heading"><h2>{{ t(step+3) }}</h2><button class="help-button" type="button" @click="requestHelp">{{ ({en:"Need help?",zh:"需要帮助？",vi:"Cần trợ giúp?"})[locale] }}</button></div>
         <div class="fields">
           <aside class="tip" v-if="step===1">The financial year runs from 1 July to 30 June. Tax residency determines which rates apply and is not the same as visa status. If unsure, consult the ATO before relying on an estimate.</aside>
           <aside class="tip" v-if="step===2">Add each job separately, including casual and part-time work. For self-employment use net business income before personal deductions, not turnover.</aside>
@@ -78,4 +78,19 @@ const valid = computed(() => [!!residency.value, jobs.value.every(j=>employmentT
 </template>
 <style scoped>
 .hub{background:#f5f3eb;color:#28483f;padding:clamp(1rem,4vw,3rem);border-radius:24px;max-width:1100px;margin:auto}.hub header,.actions,.hub nav{display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap}.hub h1{font-size:clamp(1.15rem,3vw,1.9rem);line-height:1.25;margin:1rem 0 1.5rem;white-space:nowrap;letter-spacing:clamp(.02em,.25vw,.13em);word-spacing:clamp(.04em,.6vw,.3em);text-align:center;width:100%}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,2fr);gap:1.5rem}.layout article{background:white;border-radius:20px;padding:1.5rem}.layout ol{display:flex;flex-wrap:wrap;gap:1rem;font-size:.85rem;list-style:none;padding:0}.layout li[aria-current]{font-weight:bold;text-decoration:underline}.hub button,.hub select{border:1px solid #557e66;border-radius:8px;padding:.6rem 1rem}.hub button{background:#28483f;color:white}.hub button:disabled{opacity:.45}.hub nav{margin-top:1.5rem}.hub a{text-decoration:underline}@media(max-width:650px){.layout{grid-template-columns:1fr}.hub h1{letter-spacing:.015em;word-spacing:normal;font-size:clamp(.95rem,4vw,1.3rem)}}
-.fields{display:grid;gap:1rem;margin:1rem 0}.fields label{display:grid;gap:.5rem}.fields input{border:1px solid #8ca695;border-radius:8px;padding:.6rem;max-width:100%}.tip{background:#edf4e7;border-inline-start:3px solid #719b72;padding:1rem;border-radius:8px;line-height:1.6}.fields small{color:#53695b;line-height:1.5}.fields fieldset{border:1px solid #dce7d8;border-radius:10px;padding:1rem;display:grid;gap:.75rem}</style>
+.fields{display:grid;gap:1rem;margin:1rem 0}.fields label{display:grid;gap:.5rem}.fields input{border:1px solid #8ca695;border-radius:8px;padding:.6rem;max-width:100%}.tip{background:#edf4e7;border-inline-start:3px solid #719b72;padding:1rem;border-radius:8px;line-height:1.6}.fields small{color:#53695b;line-height:1.5}.fields fieldset{border:1px solid #dce7d8;border-radius:10px;padding:1rem;display:grid;gap:.75rem}
+.layout article{min-width:0;background:#fff;border:1px solid #e4e0d8;border-radius:16px;padding:clamp(16px,2.5vw,30px);box-shadow:0 8px 28px #172d4608;color:#172d46}
+.layout ol{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:thin;margin:0 0 24px;padding:0 0 10px;border-bottom:1px solid #e8e4dc;font-size:clamp(.65rem,1vw,.78rem)}
+.layout li{flex:1 0 auto;white-space:nowrap;text-align:center;padding:8px 5px;border-radius:5px;color:#647184}
+.layout li[aria-current]{background:#172d46;color:#fff;text-decoration:none;font-weight:600}
+.step-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.step-heading h2{font-size:clamp(1.1rem,2vw,1.55rem);margin:0;line-height:1.3}
+.hub .help-button{flex-shrink:0;background:#f8f6f0;color:#172d46;border:1px solid #d9c9a6;border-radius:20px;padding:7px 12px;font-size:.8rem}
+.fields{gap:18px}.fields label{font-size:.9rem;font-weight:600;gap:8px}
+.fields input,.fields select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid #d5dbe0;border-radius:8px;padding:10px 12px;background:#fff;color:#172d46;font:inherit;font-weight:400}
+.fields input:focus,.fields select:focus{outline:2px solid #b89b64;outline-offset:2px}
+.fields .tip{background:#f8f6f0;border-inline-start:3px solid #c5ab78;color:#465568;font-size:.88rem;padding:14px 16px}
+.fields fieldset{min-width:0;border-color:#e4e0d8;padding:16px}.fields small{font-weight:400;color:#647184}
+.actions{border-top:1px solid #e8e4dc;padding-top:18px}.actions button{background:#172d46;border-color:#172d46;min-height:42px}.actions button:first-child{background:white;color:#172d46}
+@media(max-width:650px){.layout ol{font-size:.72rem}.layout li{padding:7px 5px}.step-heading{gap:8px}}
+</style>
