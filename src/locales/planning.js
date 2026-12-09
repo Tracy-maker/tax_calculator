@@ -1,4 +1,8 @@
 export const planningCopy = {
+ "Monthly spending": {"zh":"月度支出","vi":"Chi tiêu hàng tháng"},
+ "Savings needed per month": {"zh":"每月所需储蓄","vi":"Tiết kiệm cần thiết mỗi tháng"},
+ "Available balance": {"zh":"可用结余","vi":"Số dư khả dụng"},
+ "Goal progress": {"zh":"目标进度","vi":"Tiến độ mục tiêu"},
   "KOKO / MONEY BASICS": {
     "zh": "KOKO / 金融基础",
     "vi": "KOKO / KIẾN THỨC TÀI CHÍNH"
